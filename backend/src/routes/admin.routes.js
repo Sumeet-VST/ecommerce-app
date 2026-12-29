@@ -7,14 +7,13 @@ import {
   categorySchema,
   productSchema,
   productQuerySchema,
+  variantsSchema,
 } from '../validators/catalog.validators.js';
 import * as categories from '../controllers/category.controller.js';
 import * as products from '../controllers/product.controller.js';
 
 const router = Router();
 
-// EVERY route in this file requires a logged-in admin. Because this runs
-// before multer, unauthenticated users cannot even upload files.
 router.use(authenticate, requireAdmin);
 
 router.get('/ping', (req, res) =>
@@ -38,5 +37,8 @@ router.delete('/products/:id', products.remove);
 router.post('/products/:id/images', uploadImages, products.addImages);
 router.delete('/products/:id/images/:imageId', products.removeImage);
 router.patch('/products/:id/images/:imageId/primary', products.makePrimary);
+
+// Product options (variants)
+router.put('/products/:id/variants', validate(variantsSchema), products.saveVariants);
 
 export default router;

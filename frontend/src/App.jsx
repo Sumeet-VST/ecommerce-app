@@ -4,6 +4,7 @@ import { MotionConfig } from 'framer-motion';
 import ErrorBoundary from './components/common/ErrorBoundary.jsx';
 import AuthProvider from './context/AuthProvider.jsx';
 import AppRoutes from './routes/AppRoutes.jsx';
+import CartProvider from './context/CartProvider.jsx';
 
 export default function App() {
   return (
@@ -13,9 +14,11 @@ export default function App() {
       <MotionConfig reducedMotion="user">
         <BrowserRouter>
           <AuthProvider>
-            <AppRoutes />
-            <Toaster position="top-right" toastOptions={{ duration: 4000 }} />
-          </AuthProvider>
+  <CartProvider>
+    <AppRoutes />
+    <Toaster position="top-right" toastOptions={{ duration: 4000 }} />
+  </CartProvider>
+</AuthProvider>
         </BrowserRouter>
       </MotionConfig>
     </ErrorBoundary>

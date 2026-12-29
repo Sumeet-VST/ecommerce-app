@@ -36,3 +36,6 @@ export const deleteProductImage = (id, imageId) =>
   api.delete(`/admin/products/${id}/images/${imageId}`).then(unwrap);
 export const setPrimaryProductImage = (id, imageId) =>
   api.patch(`/admin/products/${id}/images/${imageId}/primary`).then(unwrap);
+
+export const adminSaveVariants = (id, variants) =>
+  api.put(`/admin/products/${id}/variants`, { variants }).then(unwrap);

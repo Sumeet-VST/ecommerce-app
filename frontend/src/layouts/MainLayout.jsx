@@ -2,6 +2,7 @@ import { Outlet, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import Navbar from '../components/layout/Navbar.jsx';
 import Footer from '../components/layout/Footer.jsx';
+import CartDrawer from '../components/cart/CartDrawer.jsx';
 
 export default function MainLayout() {
   const { pathname } = useLocation();
@@ -21,6 +22,7 @@ export default function MainLayout() {
         </motion.div>
       </main>
       <Footer />
+      <CartDrawer />
     </div>
   );
 }

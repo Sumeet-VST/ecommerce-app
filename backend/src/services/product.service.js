@@ -14,8 +14,10 @@ export const getPublicBySlug = async (slug) => {
   const product = await productModel.findOne({ slug, publicOnly: true });
   if (!product) throw ApiError.notFound('Product not found');
   const images = await productModel.getImages(product.id);
-  // public_id is an internal Cloudinary detail, so it is not exposed
   product.images = images.map(({ public_id, ...rest }) => rest);
+  product.variants = product.has_variants
+    ? await productModel.getVariants(product.id, { activeOnly: true })
+    : [];
   return product;
 };
 
@@ -33,6 +35,7 @@ export const getAdmin = async (id) => {
   const product = await productModel.findOne({ id });
   if (!product) throw ApiError.notFound('Product not found');
   product.images = await productModel.getImages(id);
+  product.variants = await productModel.getVariants(id);
   return product;
 };
 
@@ -49,7 +52,6 @@ export const create = async (data) => {
   return getAdmin(id);
 };
 
-// The slug is NOT changed on rename, so shared product links stay valid.
 export const update = async (id, data) => {
   await assertCategory(data.category_id);
   if (!(await productModel.update(id, data))) throw ApiError.notFound('Product not found');
@@ -58,7 +60,7 @@ export const update = async (id, data) => {
 
 export const remove = async (id) => {
   const images = await productModel.getImages(id);
-  const deleted = await productModel.remove(id); // images cascade; order history keeps its snapshot
+  const deleted = await productModel.remove(id);
   if (!deleted) throw ApiError.notFound('Product not found');
   await deleteImages(images.map((i) => i.public_id));
 };
@@ -72,7 +74,6 @@ export const addImages = async (productId, files) => {
     throw ApiError.badRequest(`A product can have at most ${MAX_IMAGES} images`);
   }
 
-  // Upload everything first. If any upload fails, remove the ones that worked.
   const settled = await Promise.allSettled(files.map((f) => uploadImage(f.buffer)));
   const uploaded = settled.filter((r) => r.status === 'fulfilled').map((r) => r.value);
   const failed = settled.find((r) => r.status === 'rejected');
@@ -93,14 +94,14 @@ export const addImages = async (productId, files) => {
             publicId: img.publicId,
             altText: null,
             sortOrder: sortOrder++,
-            isPrimary: !hadImages && index === 0, // first image ever becomes primary
+            isPrimary: !hadImages && index === 0,
           },
           client
         );
       }
     });
   } catch (err) {
-    await deleteImages(uploaded.map((u) => u.publicId)); // no orphaned files
+    await deleteImages(uploaded.map((u) => u.publicId));
     throw err;
   }
 
@@ -128,4 +129,63 @@ export const setPrimaryImage = async (productId, imageId) => {
     await productModel.markPrimary(imageId, client);
   });
   return productModel.getImages(productId);
+};
+
+// ---------- Variants (admin) ----------
+
+const variantLabel = (attributes) =>
+  Object.keys(attributes).sort().map((k) => attributes[k]).join(' / ');
+
+const attributesKey = (attributes) =>
+  JSON.stringify(
+    Object.keys(attributes).sort().map((k) => [k.toLowerCase(), attributes[k].toLowerCase()])
+  );
+
+export const replaceVariants = async (productId, variants) => {
+  const product = await productModel.findOne({ id: productId });
+  if (!product) throw ApiError.notFound('Product not found');
+
+  const combos = new Set();
+  const skus = new Set();
+  for (const v of variants) {
+    const key = attributesKey(v.attributes);
+    if (combos.has(key)) throw ApiError.badRequest('Two options have the same combination');
+    combos.add(key);
+    if (v.sku) {
+      const sku = v.sku.toLowerCase();
+      if (skus.has(sku)) throw ApiError.badRequest('Two options share the same SKU');
+      skus.add(sku);
+    }
+    if (v.price === null && v.sale_price !== null && v.sale_price >= product.price) {
+      throw ApiError.badRequest(
+        `Sale price for "${variantLabel(v.attributes)}" must be lower than the product price`
+      );
+    }
+  }
+
+  const keepIds = variants.filter((v) => v.id).map((v) => v.id);
+  if (new Set(keepIds).size !== keepIds.length) throw ApiError.badRequest('Duplicate option id');
+
+  try {
+    await withTransaction(async (client) => {
+      const existing = await productModel.getVariantIds(productId, client);
+      if (keepIds.some((id) => !existing.includes(id))) throw ApiError.badRequest('Unknown option id');
+
+      await productModel.deleteVariantsExcept(productId, keepIds, client);
+      for (const v of variants) {
+        const data = { ...v, label: variantLabel(v.attributes) };
+        if (v.id) await productModel.updateVariant(v.id, productId, data, client);
+        else await productModel.insertVariant(productId, data, client);
+      }
+      await productModel.setHasVariants(productId, variants.length > 0, client);
+      if (variants.length > 0) await productModel.removeCartLinesWithoutVariant(productId, client);
+    });
+  } catch (err) {
+    if (err.code === '23505') {
+      throw ApiError.conflict('An option SKU or option combination is already in use');
+    }
+    throw err;
+  }
+
+  return productModel.getVariants(productId);
 };

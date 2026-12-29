@@ -21,6 +21,11 @@ import AdminDashboard from '../pages/admin/Dashboard.jsx';
 import AdminProducts from '../pages/admin/Products.jsx';
 import ProductForm from '../pages/admin/ProductForm.jsx';
 import AdminCategories from '../pages/admin/Categories.jsx';
+import Cart from '../pages/Cart.jsx';
+import Checkout from '../pages/Checkout.jsx';
+import OrderSuccess from '../pages/OrderSuccess.jsx';
+import Orders from '../pages/user/Orders.jsx';
+import OrderDetails from '../pages/user/OrderDetails.jsx';
 
 export default function AppRoutes() {
   return (
@@ -43,8 +48,11 @@ export default function AppRoutes() {
         <Route path="/contact" element={<ComingSoon title="Contact Us" stage="Stage 13" />} />
 
         <Route element={<ProtectedRoute />}>
-          <Route path="/cart" element={<ComingSoon title="Shopping Cart" stage="Stage 8" />} />
-          <Route path="/orders" element={<ComingSoon title="My Orders" stage="Stage 11" />} />
+          <Route path="/cart" element={<Cart />} />
+          <Route path="/checkout" element={<Checkout />} />
+          <Route path="/order-success/:orderNumber" element={<OrderSuccess />} />
+          <Route path="/orders" element={<Orders />} />
+          <Route path="/orders/:orderNumber" element={<OrderDetails />} />
           <Route path="/profile" element={<Profile />} />
         </Route>
 

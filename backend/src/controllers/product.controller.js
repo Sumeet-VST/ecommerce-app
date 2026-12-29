@@ -23,6 +23,11 @@ export const related = asyncHandler(async (req, res) => {
   sendSuccess(res, await productService.getRelated(req.params.slug), 'Related products');
 });
 
+export const saveVariants = asyncHandler(async (req, res) => {
+  const variants = await productService.replaceVariants(parseId(req.params.id), req.body.variants);
+  sendSuccess(res, variants, 'Options saved');
+});
+
 // ---------- Admin ----------
 
 export const listAdmin = asyncHandler(async (req, res) => {

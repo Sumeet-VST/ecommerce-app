@@ -205,3 +205,58 @@ export const promoteFirstImage = (productId, client = pool) =>
                   ORDER BY sort_order, id LIMIT 1)`,
     [productId]
   );
+
+  // ---------- Variants ----------
+
+// effective_price: the variant's own price wins; a variant that inherits the
+// product price also inherits the product's sale price.
+export const getVariants = async (productId, { activeOnly = false } = {}, client = pool) => {
+  const { rows } = await client.query(
+    `SELECT v.id, v.sku, v.label, v.attributes, v.price, v.sale_price,
+            v.stock_quantity, v.is_active,
+            COALESCE(v.price, p.price) AS list_price,
+            LEAST(COALESCE(v.price, p.price),
+                  COALESCE(v.sale_price,
+                           CASE WHEN v.price IS NULL THEN p.sale_price END,
+                           COALESCE(v.price, p.price))) AS effective_price
+       FROM product_variants v JOIN products p ON p.id = v.product_id
+      WHERE v.product_id = $1 ${activeOnly ? 'AND v.is_active' : ''}
+      ORDER BY v.id`,
+    [productId]
+  );
+  return rows;
+};
+
+export const getVariantIds = async (productId, client = pool) => {
+  const { rows } = await client.query('SELECT id FROM product_variants WHERE product_id = $1', [productId]);
+  return rows.map((r) => r.id);
+};
+
+export const deleteVariantsExcept = (productId, keepIds, client = pool) =>
+  client.query(
+    'DELETE FROM product_variants WHERE product_id = $1 AND NOT (id = ANY($2::int[]))',
+    [productId, keepIds]
+  );
+
+export const insertVariant = (productId, d, client = pool) =>
+  client.query(
+    `INSERT INTO product_variants (product_id, sku, label, attributes, price, sale_price, stock_quantity, is_active)
+     VALUES ($1, $2, $3, $4::jsonb, $5, $6, $7, $8)`,
+    [productId, d.sku, d.label, JSON.stringify(d.attributes), d.price, d.sale_price, d.stock_quantity, d.is_active]
+  );
+
+export const updateVariant = (id, productId, d, client = pool) =>
+  client.query(
+    `UPDATE product_variants
+        SET sku = $3, label = $4, attributes = $5::jsonb, price = $6,
+            sale_price = $7, stock_quantity = $8, is_active = $9
+      WHERE id = $1 AND product_id = $2`,
+    [id, productId, d.sku, d.label, JSON.stringify(d.attributes), d.price, d.sale_price, d.stock_quantity, d.is_active]
+  );
+
+export const setHasVariants = (productId, flag, client = pool) =>
+  client.query('UPDATE products SET has_variants = $2 WHERE id = $1', [productId, flag]);
+
+// A plain cart line for a product that now has options is invalid, so drop it.
+export const removeCartLinesWithoutVariant = (productId, client = pool) =>
+  client.query('DELETE FROM cart_items WHERE product_id = $1 AND variant_id IS NULL', [productId]);

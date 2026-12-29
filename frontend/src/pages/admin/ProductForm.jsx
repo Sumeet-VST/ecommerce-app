@@ -15,6 +15,7 @@ import Button from '../../components/common/Button.jsx';
 import PageLoader from '../../components/common/PageLoader.jsx';
 import { Select, Textarea, Checkbox } from '../../components/common/FormFields.jsx';
 import ImageManager, { checkFiles, MAX_IMAGES } from '../../components/admin/ImageManager.jsx';
+import VariantsManager from '../../components/admin/VariantsManager.jsx';
 
 const EMPTY = {
   name: '', category_id: '', sku: '', short_description: '', description: '',
@@ -49,6 +50,7 @@ export default function ProductForm() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState({});
+  const [variants, setVariants] = useState([]);
 
   useEffect(() => {
     let active = true;
@@ -69,6 +71,7 @@ export default function ProductForm() {
           const rows = Object.entries(p.specifications ?? {}).map(([key, value]) => ({ key, value }));
           setSpecs(rows.length ? rows : [{ key: '', value: '' }]);
           setImages(p.images);
+          setVariants(p.variants ?? []);
         }
       } catch (err) {
         toast.error(getErrorMessage(err, 'Could not load the form'));
@@ -183,7 +186,7 @@ export default function ProductForm() {
         <div className="grid gap-4 sm:grid-cols-3">
           <Input label="Price (Rs.)" name="price" type="number" min="0" step="0.01" value={form.price} onChange={handleChange} error={errors.price} />
           <Input label="Sale price (Rs.)" name="sale_price" type="number" min="0" step="0.01" value={form.sale_price} onChange={handleChange} error={errors.sale_price} hint="Leave empty for no discount" />
-          <Input label="Stock quantity" name="stock_quantity" type="number" min="0" step="1" value={form.stock_quantity} onChange={handleChange} error={errors.stock_quantity} />
+          <Input label="Stock quantity" name="stock_quantity" type="number" min="0" step="1" value={form.stock_quantity} onChange={handleChange} error={errors.stock_quantity} disabled={variants.length > 0} hint={variants.length > 0 ? 'Stock is managed per option below' : undefined} />
         </div>
         <div className="flex flex-wrap gap-6">
           <Checkbox label="Featured product" name="is_featured" checked={form.is_featured} onChange={handleChange} />
@@ -234,6 +237,13 @@ export default function ProductForm() {
           </>
         )}
       </section>
+
+      {isEdit && (
+        <section className="space-y-3 rounded-xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+          <h2 className="font-semibold text-slate-900">Options (sizes, colors...)</h2>
+          <VariantsManager productId={id} initial={variants} onSaved={setVariants} />
+        </section>
+      )}
 
       <div className="flex gap-3">
         <Button type="submit" size="lg" loading={saving}>{isEdit ? 'Save changes' : 'Create product'}</Button>

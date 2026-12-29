@@ -55,3 +55,24 @@ export const productQuerySchema = z.object({
   featured: boolFlag,
   inStock: boolFlag,
 });
+
+const variantSchema = z
+  .object({
+    id: z.coerce.number().int().positive().optional(), // present = update, absent = new
+    attributes: z
+      .record(z.string().trim().min(1).max(40), z.string().trim().min(1, 'Option value is required').max(60))
+      .refine((o) => Object.keys(o).length >= 1 && Object.keys(o).length <= 3, 'Use 1 to 3 option types'),
+    sku: optionalText(64),
+    price: money.nullish().transform((v) => v ?? null), // null = same as product
+    sale_price: money.nullish().transform((v) => v ?? null),
+    stock_quantity: z.coerce.number().int().min(0).max(1_000_000).default(0),
+    is_active: z.boolean().default(true),
+  })
+  .refine((v) => v.price === null || v.sale_price === null || v.sale_price < v.price, {
+    message: 'Sale price must be lower than the price',
+    path: ['sale_price'],
+  });
+
+export const variantsSchema = z.object({
+  variants: z.array(variantSchema).max(100),
+});
