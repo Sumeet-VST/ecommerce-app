@@ -6,6 +6,7 @@ import * as addressModel from '../models/address.model.js';
 import * as settingsModel from '../models/settings.model.js';
 import { lineIssue } from './cart.service.js';
 import { calculateTotals, getShippingSettings, unitPricing, fromPaise } from './pricing.service.js';
+import { razorpay } from '../config/razorpay.js';
 
 const issueMessage = (l, issue) => {
   const label = l.variant_label ? `${l.name} (${l.variant_label})` : l.name;
@@ -46,11 +47,12 @@ export const listAddresses = (userId) => addressModel.listForUser(userId);
  * read again inside the transaction after the rows are locked.
  */
 export const placeOrder = async (userId, input, idempotencyKey) => {
-  if (input.payment_method !== 'cod') {
-    throw ApiError.badRequest('Online payment is not available yet. Please choose Cash on Delivery.');
+ const method = input.payment_method;
+  if (method === 'razorpay' && !razorpay.enabled) {
+    throw ApiError.badRequest('Online payment is not available right now. Please choose Cash on Delivery.');
   }
   const shippingSetting = (await settingsModel.getSetting('shipping')) ?? {};
-  if (shippingSetting.cod_enabled === false) {
+  if (method === 'cod' && shippingSetting.cod_enabled === false) {
     throw ApiError.badRequest('Cash on Delivery is currently unavailable');
   }
   const shippingRules = await getShippingSettings();
@@ -110,7 +112,7 @@ export const placeOrder = async (userId, input, idempotencyKey) => {
           couponDiscount: totals.coupon_discount,
           shipping: totals.shipping,
           total: totals.total,
-          paymentMethod: 'cod',
+          paymentMethod: method,
           idempotencyKey,
           notes: input.notes,
         },

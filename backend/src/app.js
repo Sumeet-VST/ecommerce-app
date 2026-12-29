@@ -9,6 +9,7 @@ import apiRoutes from './routes/index.js';
 import { apiLimiter } from './middleware/rateLimiter.js';
 import { notFound } from './middleware/notFound.js';
 import { errorHandler } from './middleware/errorHandler.js';
+import { webhook } from './controllers/payment.controller.js';
 
 const app = express();
 
@@ -33,5 +34,8 @@ app.use('/api', apiRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
+
+app.post('/api/webhooks/razorpay', express.raw({ type: 'application/json' }), webhook);
+app.use(express.json({ limit: '1mb' }));
 
 export default app;

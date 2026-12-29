@@ -9,6 +9,7 @@ import PageLoader from '../../components/common/PageLoader.jsx';
 import EmptyState from '../../components/common/EmptyState.jsx';
 import Button from '../../components/common/Button.jsx';
 import StatusBadge from '../../components/common/StatusBadge.jsx';
+import PaymentActions from '../../components/order/PaymentActions.jsx';
 
 export default function OrderDetails() {
   const { orderNumber } = useParams();
@@ -93,10 +94,11 @@ export default function OrderDetails() {
           </p>
         </section>
         <section className={card}>
-          <h2 className="font-semibold text-slate-900">Payment</h2>
-          <p className="mt-2 text-sm text-slate-600">{paymentMethodLabel(o.payment_method)}</p>
-          {o.notes && <p className="mt-3 text-sm text-slate-600"><span className="font-medium text-slate-900">Your note:</span> {o.notes}</p>}
-        </section>
+  <h2 className="font-semibold text-slate-900">Payment</h2>
+  <p className="mt-2 text-sm text-slate-600">{paymentMethodLabel(o.payment_method)}</p>
+  <PaymentActions order={o} />
+  {o.notes && <p className="mt-3 text-sm text-slate-600"><span className="font-medium text-slate-900">Your note:</span> {o.notes}</p>}
+</section>
       </div>
 
       <section className={card}>

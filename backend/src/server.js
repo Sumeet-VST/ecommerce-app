@@ -1,6 +1,7 @@
 import { config } from './config/env.js';
 import app from './app.js';
 import { checkConnection, closePool } from './config/db.js';
+import './jobs/expireUnpaidOrders.js';
 
 const start = async () => {
   // Fail fast: don't accept traffic if the database is unreachable

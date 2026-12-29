@@ -14,6 +14,7 @@ import PageLoader from '../components/common/PageLoader.jsx';
 import EmptyState from '../components/common/EmptyState.jsx';
 import CartSummary from '../components/cart/CartSummary.jsx';
 import { Select, Textarea, Checkbox } from '../components/common/FormFields.jsx';
+import payForOrder from '../utils/payForOrder.js';
 
 const ADDRESS_FIELDS = ['name', 'phone', 'line1', 'line2', 'city', 'state', 'postal_code'];
 
@@ -126,7 +127,10 @@ export default function Checkout() {
         },
         idempotencyKey
       );
-      navigate(`/order-success/${order.order_number}`, { replace: true });
+      const online = order.payment_method === 'razorpay';
+      const paid = online && (await payForOrder(order.order_number));
+      const next = !online || paid ? 'order-success' : 'orders';
+      navigate(`/${next}/${order.order_number}`, { replace: true });
       refresh(); // the server emptied the cart; reload our copy
     } catch (err) {
       setErrors(getFieldErrors(err));
@@ -255,11 +259,20 @@ export default function Checkout() {
               </button>
 
               <div aria-disabled="true" className="flex items-start gap-3 rounded-lg bg-slate-50 p-4 opacity-60 ring-1 ring-slate-200">
-                <CreditCard className="mt-0.5 h-5 w-5 text-slate-500" />
-                <span>
-                  <span className="block font-semibold text-slate-700">UPI / Online payment</span>
-                  <span className="text-sm text-slate-500">Coming in the next stage</span>
-                </span>
+                <button
+  type="button"
+  onClick={() => setPaymentMethod('razorpay')}
+  aria-pressed={paymentMethod === 'razorpay'}
+  className={`flex items-start gap-3 rounded-lg p-4 text-left ring-1 transition ${
+    paymentMethod === 'razorpay' ? 'bg-brand-50 ring-2 ring-brand-600' : 'ring-slate-300 hover:ring-brand-500'
+  }`}
+>
+  <CreditCard className="mt-0.5 h-5 w-5 text-brand-600" />
+  <span>
+    <span className="block font-semibold text-slate-900">UPI / Online payment</span>
+    <span className="text-sm text-slate-600">Pay securely with Razorpay</span>
+  </span>
+</button>
               </div>
             </div>
           </section>
