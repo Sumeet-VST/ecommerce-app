@@ -15,6 +15,7 @@ import EmptyState from '../components/common/EmptyState.jsx';
 import CartSummary from '../components/cart/CartSummary.jsx';
 import { Select, Textarea, Checkbox } from '../components/common/FormFields.jsx';
 import payForOrder from '../utils/payForOrder.js';
+import cleanField from '../utils/cleanField.js';
 
 const ADDRESS_FIELDS = ['name', 'phone', 'line1', 'line2', 'city', 'state', 'postal_code'];
 
@@ -89,7 +90,7 @@ export default function Checkout() {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setForm((f) => ({ ...f, [name]: value }));
+    setForm((f) => ({ ...f, [name]: cleanField(name, value) }));
     setErrors((prev) => ({ ...prev, [name]: undefined }));
     if (ADDRESS_FIELDS.includes(name)) setSelectedAddressId(null); // edited = no longer the saved one
   };

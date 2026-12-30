@@ -87,6 +87,7 @@ export default function Navbar() {
                 <Link to="/orders" className={actionLink}>
                   <Package className="h-4 w-4" /> Orders
                 </Link>
+                <Link to="/addresses" className={actionLink}>Addresses</Link>
                 <Link to="/profile" className={actionLink}>
                   <User className="h-4 w-4" /> {user.name.split(' ')[0]}
                 </Link>
@@ -150,6 +151,7 @@ export default function Navbar() {
                   <Link to="/orders" onClick={closeMenu} className={mobileLink}>
                     My orders
                   </Link>
+                  <Link to="/addresses" onClick={closeMenu} className={mobileLink}>My addresses</Link>
                   <Link to="/profile" onClick={closeMenu} className={mobileLink}>
                     My profile
                   </Link>

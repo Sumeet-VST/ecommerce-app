@@ -81,5 +81,10 @@ export const errorHandler = (err, req, res, next) => {
     if (apiError.constraint) body.constraint = apiError.constraint;
   }
 
-  return res.status(statusCode).json(body);
+  return  res.status(statusCode).json({
+    success: false,
+    message: apiError.message,
+    errors: apiError.errors,
+    code: apiError.code ?? null,
+  });
 };

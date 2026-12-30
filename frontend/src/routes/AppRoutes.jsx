@@ -27,6 +27,7 @@ import Checkout from '../pages/Checkout.jsx';
 import OrderSuccess from '../pages/OrderSuccess.jsx';
 import Orders from '../pages/user/Orders.jsx';
 import OrderDetails from '../pages/user/OrderDetails.jsx';
+import Addresses from '../pages/user/Addresses.jsx';
 
 export default function AppRoutes() {
   return (
@@ -55,6 +56,7 @@ export default function AppRoutes() {
           <Route path="/orders" element={<Orders />} />
           <Route path="/orders/:orderNumber" element={<OrderDetails />} />
           <Route path="/profile" element={<Profile />} />
+          <Route path="/addresses" element={<Addresses />} />
         </Route>
 
         <Route path="*" element={<NotFound />} />

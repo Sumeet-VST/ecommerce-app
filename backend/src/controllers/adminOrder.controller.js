@@ -88,3 +88,35 @@ export const updateStatus = asyncHandler(async (req, res) => {
   sendOrderEmail(current.order_number);
   return sendSuccess(res, null, 'Order updated');
 });
+
+export const cancelOwn = asyncHandler(async (req, res) => {
+  await withTransaction(async (client) => {
+    const { rows } = await client.query(
+      'SELECT * FROM orders WHERE order_number = $1 AND user_id = $2 FOR UPDATE',
+      [req.params.orderNumber, req.user.id]
+    );
+    const o = rows[0];
+    if (!o) throw ApiError.notFound('Order not found');
+    if (!['pending', 'confirmed'].includes(o.order_status) || isUnpaidOnline(o)) {
+      throw ApiError.badRequest('This order cannot be cancelled here');
+    }
+    await restock(o.id, client);
+    await client.query(
+      `UPDATE orders SET order_status = 'cancelled', cancel_reason = 'Cancelled by customer',
+              cancelled_at = NOW(), updated_at = NOW() WHERE id = $1`,
+      [o.id]
+    );
+    await orderModel.insertHistory(
+      {
+        orderId: o.id,
+        fromStatus: o.order_status,
+        toStatus: 'cancelled',
+        note: o.payment_status === 'paid' ? 'Cancelled by customer. A refund is needed.' : 'Cancelled by customer',
+        changedBy: req.user.id,
+      },
+      client
+    );
+  });
+  sendOrderEmail(req.params.orderNumber);
+  sendSuccess(res, null, 'Order cancelled');
+});
