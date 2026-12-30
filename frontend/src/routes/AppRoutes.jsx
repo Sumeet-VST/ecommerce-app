@@ -5,6 +5,7 @@ import AdminLayout from '../layouts/AdminLayout.jsx';
 import ProtectedRoute from './ProtectedRoute.jsx';
 import AdminRoute from './AdminRoute.jsx';
 import GuestRoute from './GuestRoute.jsx';
+import AdminOrders from '../pages/admin/Orders.jsx';
 
 import Home from '../pages/Home.jsx';
 import Shop from '../pages/Shop.jsx';
@@ -66,6 +67,7 @@ export default function AppRoutes() {
           <Route path="/admin/products/new" element={<ProductForm />} />
           <Route path="/admin/products/:id/edit" element={<ProductForm />} />
           <Route path="/admin/categories" element={<AdminCategories />} />
+          <Route path="/admin/orders" element={<AdminOrders />} />
         </Route>
       </Route>
     </Routes>

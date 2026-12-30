@@ -11,6 +11,7 @@ import {
 } from '../validators/catalog.validators.js';
 import * as categories from '../controllers/category.controller.js';
 import * as products from '../controllers/product.controller.js';
+import * as adminOrders from '../controllers/adminOrder.controller.js';
 
 const router = Router();
 
@@ -32,6 +33,8 @@ router.get('/products/:id', products.getAdmin);
 router.post('/products', validate(productSchema), products.create);
 router.put('/products/:id', validate(productSchema), products.update);
 router.delete('/products/:id', products.remove);
+router.get('/orders', adminOrders.list);
+router.patch('/orders/:orderNumber/status', adminOrders.updateStatus);
 
 // Product images
 router.post('/products/:id/images', uploadImages, products.addImages);
