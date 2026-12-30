@@ -4,6 +4,7 @@ import { razorpay } from '../config/razorpay.js';
 import ApiError from '../utils/ApiError.js';
 import * as orderModel from '../models/order.model.js';
 import * as paymentModel from '../models/payment.model.js';
+import { sendOrderEmail } from './email.service.js';
 
 const callRazorpay = async (path, body) => {
   const res = await fetch(`https://api.razorpay.com/v1${path}`, {
@@ -71,7 +72,8 @@ const markPaid = (orderId, attempt, payment) =>
       `UPDATE orders SET payment_status = 'paid', order_status = 'confirmed', updated_at = NOW() WHERE id = $1`,
       [orderId]
     );
-    return history('confirmed', 'Online payment received');
+    await history('confirmed', 'Online payment received');
+    return true;
   });
 
 // Asks Razorpay what really happened. Used after checkout, by the webhook, and
@@ -95,7 +97,7 @@ export const reconcile = async (orderId) => {
       }
     }
     if (payment) {
-      await markPaid(orderId, attempt, payment);
+      if ((await markPaid(orderId, attempt, payment)) === true) await sendOrderEmail(orderId);
       paid = true;
     }
   }

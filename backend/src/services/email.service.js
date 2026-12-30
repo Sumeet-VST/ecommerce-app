@@ -1,10 +1,54 @@
+import nodemailer from 'nodemailer';
 import { config } from '../config/env.js';
+import { pool } from '../config/db.js';
 
-// TEMPORARY stub. Stage 11 replaces this with real Nodemailer + HTML templates.
-export const sendPasswordResetEmail = async ({ to, name, resetUrl }) => {
-  if (config.isProd) {
-    console.warn(`[email] Email service not configured; reset mail for ${to} not sent`);
+const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS } = process.env;
+const port = Number(SMTP_PORT) || 465;
+
+const transporter =
+  SMTP_HOST && SMTP_USER && SMTP_PASS
+    ? nodemailer.createTransport({
+        host: SMTP_HOST,
+        port,
+        secure: port === 465,
+        auth: { user: SMTP_USER, pass: SMTP_PASS },
+      })
+    : null;
+
+const escapeHtml = (v) =>
+  String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+const send = async ({ to, subject, text }) => {
+  if (!transporter) {
+    if (config.isProd) console.warn('[email] Not configured; email not sent');
+    else console.log(`\n[email:dev] To: ${to}\nSubject: ${subject}\n${text}\n`);
     return;
   }
-  console.log(`\n[email:dev] Password reset for ${name} <${to}>\n  ${resetUrl}\n`);
+  const html = `<div style="font-family:Arial,sans-serif;white-space:pre-line">${escapeHtml(text)}</div>`;
+  await transporter.sendMail({ from: `"ShopEase" <${SMTP_USER}>`, to, subject, text, html });
+};
+
+export const sendPasswordResetEmail = ({ to, name, resetUrl }) =>
+  send({
+    to,
+    subject: 'Reset your ShopEase password',
+    text: `Hi ${name},\n\nReset your password here:\n${resetUrl}\n\nIf you didn't ask for this, ignore this email.`,
+  });
+
+// Accepts an order id or order number. Never throws, so an email problem can't break an order.
+export const sendOrderEmail = async (ref) => {
+  try {
+    const column = String(ref).startsWith('ORD') ? 'order_number' : 'id';
+    const { rows } = await pool.query(`SELECT * FROM orders WHERE ${column} = $1`, [ref]);
+    const o = rows[0];
+    if (!o) return;
+    const status = o.order_status.replaceAll('_', ' ');
+    await send({
+      to: o.customer_email,
+      subject: `Order ${o.order_number}: ${status}`,
+      text: `Hi ${o.customer_name},\n\nYour order ${o.order_number} is now: ${status}.\nTotal: Rs. ${o.total_amount}\n\nView it: ${config.clientUrl}/orders/${o.order_number}`,
+    });
+  } catch (err) {
+    console.error('Order email failed:', err.message);
+  }
 };

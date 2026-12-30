@@ -1,11 +1,13 @@
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { LayoutDashboard, Store , Package, Tags } from 'lucide-react';
 import useAuth from '../hooks/useAuth.js';
+import { ShoppingBag } from 'lucide-react';
 
 const adminLinks = [
   { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
   { to: '/admin/products', label: 'Products', icon: Package },
   { to: '/admin/categories', label: 'Categories', icon: Tags },
+  { to: '/admin/orders', label: 'Orders', icon: ShoppingBag },
 ];
 
 export default function AdminLayout() {

@@ -4,6 +4,7 @@ import ApiError from '../utils/ApiError.js';
 import { sendSuccess } from '../utils/apiResponse.js';
 import * as orderModel from '../models/order.model.js';
 import { releaseOrder } from '../services/payment.service.js';
+import { sendOrderEmail } from '../services/email.service.js';
 
 const NEXT = {
   pending: ['confirmed', 'cancelled'],
@@ -54,6 +55,7 @@ export const updateStatus = asyncHandler(async (req, res) => {
   if (isUnpaidOnline(current)) {
     const done = await releaseOrder(current.id, 'Cancelled by admin', req.user.id);
     if (!done) throw ApiError.badRequest('This order has changed. Please refresh.');
+    sendOrderEmail(current.order_number);
     return sendSuccess(res, null, 'Order cancelled');
   }
 
@@ -83,5 +85,6 @@ export const updateStatus = asyncHandler(async (req, res) => {
       client
     );
   });
+  sendOrderEmail(current.order_number);
   return sendSuccess(res, null, 'Order updated');
 });

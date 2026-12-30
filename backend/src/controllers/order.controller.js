@@ -3,12 +3,14 @@ import asyncHandler from '../utils/asyncHandler.js';
 import { sendSuccess } from '../utils/apiResponse.js';
 import * as orderService from '../services/order.service.js';
 import { idempotencyKeySchema } from '../validators/order.validators.js';
+import { sendOrderEmail } from '../services/email.service.js';
 
 export const placeOrder = asyncHandler(async (req, res) => {
   const key = idempotencyKeySchema.safeParse(req.get('Idempotency-Key'));
   if (!key.success) throw ApiError.badRequest('A valid Idempotency-Key header is required');
 
   const { order, replayed } = await orderService.placeOrder(req.user.id, req.body, key.data);
+  if (!replayed && order.payment_method === 'cod') sendOrderEmail(order.order_number);
   res.set('Cache-Control', 'no-store');
   sendSuccess(
     res,
