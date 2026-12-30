@@ -28,6 +28,7 @@ import OrderSuccess from '../pages/OrderSuccess.jsx';
 import Orders from '../pages/user/Orders.jsx';
 import OrderDetails from '../pages/user/OrderDetails.jsx';
 import Addresses from '../pages/user/Addresses.jsx';
+import Analytics from '../pages/admin/Analytics.jsx';
 
 export default function AppRoutes() {
   return (
@@ -70,6 +71,7 @@ export default function AppRoutes() {
           <Route path="/admin/products/:id/edit" element={<ProductForm />} />
           <Route path="/admin/categories" element={<AdminCategories />} />
           <Route path="/admin/orders" element={<AdminOrders />} />
+          <Route path="/admin/analytics" element={<Analytics />} />
         </Route>
       </Route>
     </Routes>

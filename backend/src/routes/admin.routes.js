@@ -12,6 +12,7 @@ import {
 import * as categories from '../controllers/category.controller.js';
 import * as products from '../controllers/product.controller.js';
 import * as adminOrders from '../controllers/adminOrder.controller.js';
+import * as analytics from '../controllers/analytics.controller.js';
 
 const router = Router();
 
@@ -43,5 +44,7 @@ router.patch('/products/:id/images/:imageId/primary', products.makePrimary);
 
 // Product options (variants)
 router.put('/products/:id/variants', validate(variantsSchema), products.saveVariants);
+
+router.get('/analytics', analytics.overview);
 
 export default router;
