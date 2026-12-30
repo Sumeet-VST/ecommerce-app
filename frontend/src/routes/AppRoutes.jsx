@@ -12,7 +12,7 @@ import Shop from '../pages/Shop.jsx';
 import ProductDetails from '../pages/ProductDetails.jsx';
 import Categories from '../pages/Categories.jsx';
 import NotFound from '../pages/NotFound.jsx';
-import ComingSoon from '../pages/ComingSoon.jsx';
+// import ComingSoon from '../pages/ComingSoon.jsx';
 import Login from '../pages/auth/Login.jsx';
 import Register from '../pages/auth/Register.jsx';
 import ForgotPassword from '../pages/auth/ForgotPassword.jsx';
@@ -29,6 +29,8 @@ import Orders from '../pages/user/Orders.jsx';
 import OrderDetails from '../pages/user/OrderDetails.jsx';
 import Addresses from '../pages/user/Addresses.jsx';
 import Analytics from '../pages/admin/Analytics.jsx';
+import { About, Contact } from '../pages/InfoPages.jsx';
+import AdminSettings from '../pages/admin/Settings.jsx';
 
 export default function AppRoutes() {
   return (
@@ -47,8 +49,8 @@ export default function AppRoutes() {
         <Route path="/shop" element={<Shop />} />
         <Route path="/product/:slug" element={<ProductDetails />} />
         <Route path="/categories" element={<Categories />} />
-        <Route path="/about" element={<ComingSoon title="About Us" stage="Stage 13" />} />
-        <Route path="/contact" element={<ComingSoon title="Contact Us" stage="Stage 13" />} />
+        <Route path="/about" element={<About />} />
+        <Route path="/contact" element={<Contact />} />
 
         <Route element={<ProtectedRoute />}>
           <Route path="/cart" element={<Cart />} />
@@ -72,6 +74,7 @@ export default function AppRoutes() {
           <Route path="/admin/categories" element={<AdminCategories />} />
           <Route path="/admin/orders" element={<AdminOrders />} />
           <Route path="/admin/analytics" element={<Analytics />} />
+          <Route path="/admin/settings" element={<AdminSettings />} />
         </Route>
       </Route>
     </Routes>

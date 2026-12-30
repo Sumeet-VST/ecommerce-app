@@ -7,6 +7,7 @@ import orderRoutes from './order.routes.js';
 import addressRoutes from './address.routes.js';
 import adminRoutes from './admin.routes.js';
 import paymentRoutes from './payment.routes.js';
+import { read as readSettings } from '../controllers/settings.controller.js';
 
 const router = Router();
 
@@ -18,5 +19,6 @@ router.use('/orders', orderRoutes);
 router.use('/addresses', addressRoutes);
 router.use('/admin', adminRoutes);
 router.use('/payments', paymentRoutes);
+router.get('/settings', readSettings);
 
 export default router;

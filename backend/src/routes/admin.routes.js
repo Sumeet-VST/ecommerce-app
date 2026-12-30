@@ -36,6 +36,7 @@ router.put('/products/:id', validate(productSchema), products.update);
 router.delete('/products/:id', products.remove);
 router.get('/orders', adminOrders.list);
 router.patch('/orders/:orderNumber/status', adminOrders.updateStatus);
+import * as settings from '../controllers/settings.controller.js';
 
 // Product images
 router.post('/products/:id/images', uploadImages, products.addImages);
@@ -46,5 +47,7 @@ router.patch('/products/:id/images/:imageId/primary', products.makePrimary);
 router.put('/products/:id/variants', validate(variantsSchema), products.saveVariants);
 
 router.get('/analytics', analytics.overview);
+
+router.put('/settings', validate(settings.settingsSchema), settings.save);
 
 export default router;

@@ -3,6 +3,7 @@ import { LayoutDashboard, Store , Package, Tags } from 'lucide-react';
 import useAuth from '../hooks/useAuth.js';
 import { ShoppingBag } from 'lucide-react';
 // import { BarChart3 } from 'lucide-react';
+import { Settings } from 'lucide-react';
 
 const adminLinks = [
   { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
@@ -10,6 +11,7 @@ const adminLinks = [
   { to: '/admin/categories', label: 'Categories', icon: Tags },
   // { to: '/admin/analytics', label: 'Analytics', icon: BarChart3 },
   { to: '/admin/orders', label: 'Orders', icon: ShoppingBag },
+  { to: '/admin/settings', label: 'Settings', icon: Settings },
 ];
 
 export default function AdminLayout() {
@@ -21,16 +23,16 @@ export default function AdminLayout() {
         <div className="flex items-center gap-2 px-5 py-4 text-lg font-bold text-white">
           <Store className="h-5 w-5 text-brand-500" aria-hidden="true" /> Admin
         </div>
-        <nav className="flex gap-1 px-3 pb-3 md:flex-col md:pb-0" aria-label="Admin">
+        <nav className="flex gap-1 overflow-x-auto px-3 pb-3 md:flex-col md:overflow-visible md:pb-0" aria-label="Admin">
           {adminLinks.map(({ to, label, icon: Icon, end }) => (
             <NavLink
               key={to}
               to={to}
               end={end}
               className={({ isActive }) =>
-                `flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium ${
-                  isActive ? 'bg-brand-600 text-white' : 'hover:bg-slate-800'
-                }`
+                `flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium ${
+                 isActive ? 'bg-brand-600 text-white' : 'hover:bg-slate-800'
+                 }`
               }
             >
               <Icon className="h-4 w-4" /> {label}
@@ -48,7 +50,7 @@ export default function AdminLayout() {
             View store
           </Link>
         </header>
-        <main className="flex-1 p-6">
+        <main className="flex-1 p-4 md:p-6">
           <Outlet />
         </main>
       </div>

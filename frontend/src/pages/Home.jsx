@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowRight, Truck, ShieldCheck, RotateCcw } from 'lucide-react';
+import useSettings from '../hooks/useSettings.js';
 
 const perks = [
   { icon: Truck, title: 'Fast delivery', text: 'Free shipping on orders above Rs. 999' },
@@ -11,6 +12,7 @@ const perks = [
 // Placeholder content. In Stage 13 this page is rebuilt to render hero text,
 // banners and sections from the database (admin-editable).
 export default function Home() {
+  const settings = useSettings();
   return (
     <>
       <section className="bg-gradient-to-br from-brand-900 via-brand-700 to-brand-500 text-white">
@@ -21,7 +23,7 @@ export default function Home() {
             transition={{ duration: 0.5 }}
             className="max-w-2xl text-4xl font-extrabold leading-tight sm:text-6xl"
           >
-            Discover products you will love
+            {settings?.storefront.hero_title ?? 'Discover products you will love'}
           </motion.h1>
           <motion.p
             initial={{ opacity: 0, y: 20 }}
@@ -29,7 +31,7 @@ export default function Home() {
             transition={{ duration: 0.5, delay: 0.1 }}
             className="mt-5 max-w-xl text-lg text-brand-100"
           >
-            Quality, style and great prices in one place.
+            {settings?.storefront.hero_subtitle ?? 'Quality, style and great prices in one place.'}
           </motion.p>
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -59,7 +61,9 @@ export default function Home() {
           >
             <Icon className="h-7 w-7 text-brand-600" aria-hidden="true" />
             <h2 className="mt-3 font-semibold text-slate-900">{title}</h2>
-            <p className="mt-1 text-sm text-slate-600">{text}</p>
+            <p className="mt-1 text-sm text-slate-600">{title === 'Fast delivery' && settings
+              ? `Free shipping on orders above Rs. ${settings.shipping.free_shipping_threshold}`
+              : text}</p>
           </motion.div>
         ))}
       </section>
