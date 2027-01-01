@@ -19,6 +19,21 @@ const escapeHtml = (v) =>
   String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 const send = async ({ to, subject, text }) => {
+  if (process.env.BREVO_API_KEY) {
+    const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: { 'api-key': process.env.BREVO_API_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        sender: { name: 'ShopEase', email: process.env.MAIL_FROM },
+        to: [{ email: to }],
+        subject,
+        textContent: text,
+      }),
+      signal: AbortSignal.timeout(15_000),
+    });
+    if (!res.ok) throw new Error(`Email API error ${res.status}: ${await res.text()}`);
+    return;
+  }
   if (!transporter) {
     if (config.isProd) console.warn('[email] Not configured; email not sent');
     else console.log(`\n[email:dev] To: ${to}\nSubject: ${subject}\n${text}\n`);
